@@ -92,6 +92,12 @@ def api_members():
     members_data = [member.get_member_info() for member in library.member_manager.members]
     return jsonify(members_data)
 
+@app.route('/api/transactions')
+def api_transactions():
+    """Axulo Inc - Transactions API"""
+    transactions_data = [transaction.get_transaction_info() for transaction in library.transaction_manager.transactions]
+    return jsonify(transactions_data)
+
 @app.route('/api/add-sample-data', methods=['POST'])
 def api_add_sample_data():
     """Axulo Inc - Add Sample Data API"""
