@@ -1,0 +1,315 @@
+/* Axulo Inc - Corporate Styling */
+:root {
+    --axulo-primary: #2563eb;
+    --axulo-primary-dark: #1e40af;
+    --axulo-secondary: #64748b;
+    --axulo-accent: #f59e0b;
+    --axulo-success: #10b981;
+    --axulo-warning: #f59e0b;
+    --axulo-danger: #ef4444;
+    --axulo-light: #f8fafc;
+    --axulo-dark: #1e293b;
+    --axulo-gradient: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+}
+
+/* Axulo Header */
+.axulo-header {
+    background: var(--axulo-gradient) !important;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.3);
+}
+
+.axulo-header .navbar-brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.axulo-slogan {
+    font-size: 0.8rem;
+    opacity: 0.9;
+    margin-left: 0.5rem;
+}
+
+/* Axulo Footer */
+.axulo-footer {
+    background-color: var(--axulo-dark);
+    color: white;
+    padding: 2rem 0;
+    margin-top: 3rem;
+}
+
+/* Hero Section */
+.axulo-hero {
+    background: linear-gradient(135deg, var(--axulo-light) 0%, #ffffff 100%);
+    padding: 3rem;
+    border-radius: 15px;
+    margin: 2rem 0;
+}
+
+.axulo-primary {
+    color: var(--axulo-primary) !important;
+}
+
+.axulo-secondary {
+    color: var(--axulo-secondary) !important;
+}
+
+.axulo-accent {
+    color: var(--axulo-accent) !important;
+}
+
+/* Feature Items */
+.axulo-features {
+    margin: 1.5rem 0;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    margin: 0.5rem 0;
+    font-weight: 500;
+}
+
+.feature-item i {
+    margin-right: 0.75rem;
+    font-size: 1.2rem;
+}
+
+/* System Cards */
+.axulo-system-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid var(--axulo-primary);
+}
+
+.system-info .info-item {
+    margin: 0.75rem 0;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.system-info .info-item:last-child {
+    border-bottom: none;
+}
+
+/* Action Cards */
+.axulo-action-card {
+    display: block;
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    text-align: center;
+}
+
+.axulo-action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(37, 99, 235, 0.2);
+    border-color: var(--axulo-primary);
+    color: inherit;
+    text-decoration: none;
+}
+
+.action-icon {
+    font-size: 2.5rem;
+    color: var(--axulo-primary);
+    margin-bottom: 1rem;
+}
+
+.axulo-action-card h5 {
+    color: var(--axulo-dark);
+    margin-bottom: 0.5rem;
+}
+
+.axulo-action-card p {
+    color: var(--axulo-secondary);
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Company Card */
+.axulo-company-card {
+    background: white;
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-top: 4px solid var(--axulo-accent);
+}
+
+.axulo-values {
+    margin: 1.5rem 0;
+}
+
+.value-item {
+    display: flex;
+    align-items: center;
+    margin: 0.75rem 0;
+    font-weight: 500;
+}
+
+.value-item i {
+    margin-right: 0.75rem;
+    font-size: 1.1rem;
+}
+
+.axulo-contact {
+    background: var(--axulo-light);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--axulo-primary);
+}
+
+/* Section Titles */
+.axulo-section-title {
+    color: var(--axulo-dark);
+    border-bottom: 3px solid var(--axulo-primary);
+    padding-bottom: 0.5rem;
+    display: inline-block;
+}
+
+/* Statistics Cards */
+.axulo-stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    transition: transform 0.3s ease;
+}
+
+.axulo-stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    font-size: 1.5rem;
+    color: white;
+}
+
+.books-icon { background: var(--axulo-primary); }
+.members-icon { background: var(--axulo-success); }
+.transactions-icon { background: var(--axulo-warning); }
+.system-icon { background: var(--axulo-dark); }
+
+.stat-content h3 {
+    margin: 0;
+    color: var(--axulo-dark);
+    font-weight: 700;
+}
+
+.stat-content p {
+    margin: 0.25rem 0;
+    color: var(--axulo-secondary);
+    font-weight: 500;
+}
+
+.stat-content small {
+    color: var(--axulo-secondary);
+    font-size: 0.8rem;
+}
+
+/* Cards */
+.axulo-card {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+}
+
+.axulo-card-header {
+    background: var(--axulo-gradient) !important;
+    color: white !important;
+    border-radius: 10px 10px 0 0 !important;
+    padding: 1rem 1.5rem;
+    border: none;
+}
+
+.axulo-card-header h5 {
+    margin: 0;
+    font-weight: 600;
+}
+
+/* Buttons */
+.axulo-btn-primary {
+    background: var(--axulo-gradient) !important;
+    border: none !important;
+    color: white !important;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.axulo-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
+}
+
+/* Badges */
+.axulo-badge {
+    background: var(--axulo-primary) !important;
+    color: white !important;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+/* Tables */
+.axulo-table td {
+    padding: 0.5rem 0;
+    border: none;
+}
+
+.axulo-table tr:not(:last-child) {
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* List Groups */
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 1rem;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .axulo-hero {
+        padding: 1.5rem;
+        margin: 1rem 0;
+    }
+    
+    .axulo-stat-card {
+        margin-bottom: 1rem;
+    }
+    
+    .axulo-action-card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.axulo-card, .axulo-stat-card, .axulo-action-card {
+    animation: fadeIn 0.6s ease-out;
+}

@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Axulo Inc - Digital Library Management{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="row align-items-center axulo-hero mb-5">
+    <div class="col-md-6">
+        <div class="axulo-brand-section">
+            <h1 class="display-4 fw-bold axulo-primary">
+                <i class="fas fa-building me-3"></i>Axulo Inc
+            </h1>
+            <h2 class="h3 mb-4 axulo-secondary">Digital Library Management System</h2>
+            <p class="lead mb-4">
+                A comprehensive library management solution developed by 
+                <strong>Axulo Inc</strong> - Innovating Digital Solutions since 2023.
+            </p>
+            <div class="axulo-features">
+                <div class="feature-item">
+                    <i class="fas fa-rocket axulo-accent"></i>
+                    <span>Modern Technology Stack</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-shield-alt axulo-accent"></i>
+                    <span>Secure & Reliable</span>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-chart-line axulo-accent"></i>
+                    <span>Advanced Analytics</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="axulo-system-card">
+            <h3 class="mb-4"><i class="fas fa-info-circle me-2"></i>System Information</h3>
+            <div class="system-info">
+                <div class="info-item">
+                    <strong>System:</strong> {{ system_info.system_name }}
+                </div>
+                <div class="info-item">
+                    <strong>Developed by:</strong> {{ system_info.developed_by }}
+                </div>
+                <div class="info-item">
+                    <strong>Version:</strong> {{ system_info.system_version }}
+                </div>
+                <div class="info-item">
+                    <strong>Established:</strong> {{ system_info.established_date }}
+                </div>
+                <div class="info-item">
+                    <strong>Total Books:</strong> <span class="badge axulo-badge">{{ system_info.total_books }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>Total Members:</strong> <span class="badge axulo-badge">{{ system_info.total_members }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="mb-4 axulo-section-title">
+            <i class="fas fa-bolt me-2"></i>Quick Actions
+        </h3>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <a href="{{ url_for('dashboard') }}" class="axulo-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <h5>Dashboard</h5>
+                    <p>View system overview and analytics</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{{ url_for('books') }}" class="axulo-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h5>Manage Books</h5>
+                    <p>Add, view, and manage library books</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{{ url_for('members') }}" class="axulo-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h5>Manage Members</h5>
+                    <p>Handle member registrations and data</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="{{ url_for('transactions') }}" class="axulo-action-card">
+                    <div class="action-icon">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h5>Transactions</h5>
+                    <p>Track book borrow and return history</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Company Information -->
+<div class="row">
+    <div class="col-12">
+        <div class="axulo-company-card">
+            <h3 class="mb-4 axulo-section-title">
+                <i class="fas fa-building me-2"></i>About Axulo Inc
+            </h3>
+            <div class="row">
+                <div class="col-md-8">
+                    <p class="mb-3">
+                        <strong>Axulo Inc</strong> is a technology company dedicated to 
+                        <em>"Innovating Digital Solutions"</em> for modern businesses and institutions.
+                    </p>
+                    <p class="mb-3">
+                        Our Digital Library Management System represents our commitment to 
+                        building robust, scalable, and user-friendly software solutions that 
+                        address real-world challenges in education and information management.
+                    </p>
+                    <div class="axulo-values">
+                        <div class="value-item">
+                            <i class="fas fa-gem axulo-accent"></i>
+                            <span>Quality & Excellence</span>
+                        </div>
+                        <div class="value-item">
+                            <i class="fas fa-lightbulb axulo-accent"></i>
+                            <span>Innovation & Creativity</span>
+                        </div>
+                        <div class="value-item">
+                            <i class="fas fa-handshake axulo-accent"></i>
+                            <span>Customer Focus</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="axulo-contact">
+                        <h5>Contact Information</h5>
+                        <p class="mb-1"><i class="fas fa-globe me-2"></i>https://axulo-inc.com</p>
+                        <p class="mb-1"><i class="fas fa-envelope me-2"></i>contact@axulo-inc.com</p>
+                        <p class="mb-0"><i class="fas fa-calendar me-2"></i>Established 2023</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
