@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Books Management - Axulo Inc Library{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="axulo-section-title">
+        <i class="fas fa-book me-2"></i>Books Management
+    </h1>
+    <div>
+        <button class="btn axulo-btn-primary me-2" onclick="addSampleData()">
+            <i class="fas fa-plus me-2"></i>Add Sample Data
+        </button>
+        <button class="btn axulo-btn-primary" onclick="AxuloBooks.loadBooks()">
+            <i class="fas fa-sync-alt me-2"></i>Refresh
+        </button>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="axulo-stat-card">
+            <div class="stat-icon books-icon">
+                <i class="fas fa-book"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ all_books|length }}</h3>
+                <p>Total Books</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="axulo-stat-card">
+            <div class="stat-icon" style="background: var(--axulo-success);">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ available_books|length }}</h3>
+                <p>Available Books</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="axulo-stat-card">
+            <div class="stat-icon" style="background: var(--axulo-warning);">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ borrowed_books|length }}</h3>
+                <p>Borrowed Books</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="axulo-card">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <input type="text" class="form-control" id="bookSearch" 
+                               placeholder="Search books by title, author, or genre...">
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn axulo-btn-primary w-100" onclick="searchBooks()">
+                            <i class="fas fa-search me-2"></i>Search Books
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Books Grid -->
+<div class="row">
+    <div class="col-12">
+        <div class="axulo-card">
+            <div class="card-header axulo-card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-books me-2"></i>All Books
+                </h5>
+                <span class="badge axulo-badge">{{ all_books|length }} books</span>
+            </div>
+            <div class="card-body">
+                <div id="books-container" class="row">
+                    {% if all_books %}
+                        {% for book in all_books %}
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 axulo-card">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ book.title }}</h6>
+                                    <p class="card-text text-muted small">by {{ book.author }}</p>
+                                    <div class="book-details">
+                                        <small class="text-muted d-block">ISBN: {{ book.isbn }}</small>
+                                        <small class="text-muted d-block">Genre: {{ book.genre }}</small>
+                                        <small class="text-muted d-block">Year: {{ book.publication_year }}</small>
+                                        <small class="text-muted d-block">Added: {{ book.date_added }}</small>
+                                    </div>
+                                </div>
+                                <div class="card-footer bg-transparent">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="text-muted">ID: {{ book.book_id }}</small>
+                                        <span class="badge {% if book.is_available %}bg-success{% else %}bg-warning{% endif %}">
+                                            {% if book.is_available %}
+                                                <i class="fas fa-check"></i> Available
+                                            {% else %}
+                                                <i class="fas fa-clock"></i> Borrowed
+                                            {% endif %}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted d-block mt-1">
+                                        <i class="fas fa-code"></i> {{ book.developed_by }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="col-12 text-center py-4">
+                            <i class="fas fa-books fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No books available in the library.</p>
+                            <button class="btn axulo-btn-primary" onclick="addSampleData()">
+                                <i class="fas fa-plus me-2"></i>Add Sample Books
+                            </button>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Information -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="axulo-card">
+            <div class="card-header axulo-card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Books System Information
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless axulo-table">
+                            <tr>
+                                <td><strong>System Developer:</strong></td>
+                                <td>{{ library.book_manager._system_developer }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Total Books:</strong></td>
+                                <td>{{ all_books|length }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Available Books:</strong></td>
+                                <td>{{ available_books|length }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless axulo-table">
+                            <tr>
+                                <td><strong>Borrowed Books:</strong></td>
+                                <td>{{ borrowed_books|length }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Sample Books:</strong></td>
+                                <td>7 pre-loaded</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Last Updated:</strong></td>
+                                <td>Just now</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function searchBooks() {
+    const query = document.getElementById('bookSearch').value;
+    if (query.trim()) {
+        AxuloUtils.showNotification(`Searching for: ${query}`, 'info');
+        // In a real implementation, this would call a search API
+        setTimeout(() => {
+            AxuloUtils.showNotification('Search feature coming soon!', 'warning');
+        }, 1000);
+    }
+}
+
+// Load books when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    AxuloBooks.loadBooks();
+});
+</script>
+{% endblock %}
