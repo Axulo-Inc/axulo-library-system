@@ -1,189 +1,113 @@
 """
-Axulo Inc - Library Management System CLI
-Command-line interface for Axulo Digital Library
+Axulo Digital Library - Main Application
+Library Management System by Axulo Inc
 """
 
-from src.axulo_library import axulo_library
+from src.axulo_library import AxuloLibrarySystem
+from src.axulo_brand import AxuloBrand, AxuloCompany, AxuloProject
+import sys
 
-def display_menu():
-    """Display Axulo Inc main menu"""
-    print("\n" + "="*60)
-    print(f"           AXULO INC LIBRARY MANAGEMENT SYSTEM")
-    print("="*60)
-    print("1. View System Information")
-    print("2. Manage Books")
-    print("3. Manage Members")
-    print("4. View Transactions")
-    print("5. Library Statistics")
-    print("6. Add Sample Data")
-    print("7. Exit")
-    print("="*60)
-
-def books_menu():
-    """Books management menu"""
-    print("\n" + "-"*40)
-    print("        BOOKS MANAGEMENT - AXULO INC")
-    print("-"*40)
-    print("1. View All Books")
-    print("2. View Available Books")
-    print("3. View Borrowed Books")
-    print("4. Add New Book")
-    print("5. Back to Main Menu")
-
-def members_menu():
-    """Members management menu"""
-    print("\n" + "-"*40)
-    print("       MEMBERS MANAGEMENT - AXULO INC")
-    print("-"*40)
-    print("1. View All Members")
-    print("2. View Active Members")
-    print("3. View Inactive Members")
-    print("4. Add New Member")
-    print("5. Back to Main Menu")
 
 def main():
-    """Main CLI application"""
-    # Display Axulo Inc welcome banner
-    axulo_library.display_system_banner()
+    """Main application entry point"""
+    # Display enhanced Axulo Inc welcome
+    AxuloBrand.display_welcome()
     
-    # Add sample data
-    axulo_library.add_sample_data()
+    # Show company info
+    company = AxuloCompany()
+    project = AxuloProject()
     
-    while True:
-        display_menu()
-        choice = input("\nEnter your choice (1-7): ").strip()
-        
-        if choice == '1':
-            # System Information
-            info = axulo_library.get_system_info()
-            print(f"\n🏢 {info['system_name']}")
-            print(f"💡 Developed by: {info['developed_by']}")
-            print(f"🚀 Version: {info['system_version']}")
-            print(f"📅 Established: {info['established_date']}")
-            print(f"📚 Total Books: {info['total_books']}")
-            print(f"👥 Total Members: {info['total_members']}")
-            print(f"📊 Total Transactions: {info['total_transactions']}")
-            
-        elif choice == '2':
-            # Books Management
-            while True:
-                books_menu()
-                book_choice = input("\nEnter your choice (1-5): ").strip()
-                
-                if book_choice == '1':
-                    books = axulo_library.book_manager.books
-                    print(f"\n{'ID':<10} {'Title':<25} {'Author':<20} {'Status':<10}")
-                    print("-"*65)
-                    for book in books:
-                        status = "Available" if book.is_available else "Borrowed"
-                        print(f"{book.book_id:<10} {book.title:<25} {book.author:<20} {status:<10}")
-                        
-                elif book_choice == '2':
-                    books = axulo_library.book_manager.get_available_books()
-                    print(f"\nAVAILABLE BOOKS - AXULO INC LIBRARY")
-                    print(f"{'ID':<10} {'Title':<25} {'Author':<20}")
-                    print("-"*55)
-                    for book in books:
-                        print(f"{book.book_id:<10} {book.title:<25} {book.author:<20}")
-                        
-                elif book_choice == '3':
-                    books = axulo_library.book_manager.get_borrowed_books()
-                    print(f"\nBORROWED BOOKS - AXULO INC LIBRARY")
-                    print(f"{'ID':<10} {'Title':<25} {'Author':<20}")
-                    print("-"*55)
-                    for book in books:
-                        print(f"{book.book_id:<10} {book.title:<25} {book.author:<20}")
-                        
-                elif book_choice == '4':
-                    print("\nADD NEW BOOK - AXULO INC")
-                    title = input("Enter book title: ")
-                    author = input("Enter author: ")
-                    isbn = input("Enter ISBN: ")
-                    year = input("Enter publication year: ")
-                    genre = input("Enter genre: ")
-                    
-                    book = axulo_library.book_manager.add_book(title, author, isbn, int(year), genre)
-                    print(f"✅ Book added successfully! ID: {book.book_id}")
-                    
-                elif book_choice == '5':
-                    break
-                else:
-                    print("❌ Invalid choice. Please try again.")
-                    
-        elif choice == '3':
-            # Members Management
-            while True:
-                members_menu()
-                member_choice = input("\nEnter your choice (1-5): ").strip()
-                
-                if member_choice == '1':
-                    members = axulo_library.member_manager.members
-                    print(f"\n{'ID':<10} {'Name':<20} {'Email':<25} {'Status':<10}")
-                    print("-"*65)
-                    for member in members:
-                        status = "Active" if member.is_active else "Inactive"
-                        print(f"{member.member_id:<10} {member.name:<20} {member.email:<25} {status:<10}")
-                        
-                elif member_choice == '2':
-                    members = axulo_library.member_manager.get_active_members()
-                    print(f"\nACTIVE MEMBERS - AXULO INC LIBRARY")
-                    print(f"{'ID':<10} {'Name':<20} {'Email':<25}")
-                    print("-"*55)
-                    for member in members:
-                        print(f"{member.member_id:<10} {member.name:<20} {member.email:<25}")
-                        
-                elif member_choice == '3':
-                    members = axulo_library.member_manager.get_inactive_members()
-                    print(f"\nINACTIVE MEMBERS - AXULO INC LIBRARY")
-                    print(f"{'ID':<10} {'Name':<20} {'Email':<25}")
-                    print("-"*55)
-                    for member in members:
-                        print(f"{member.member_id:<10} {member.name:<20} {member.email:<25}")
-                        
-                elif member_choice == '4':
-                    print("\nADD NEW MEMBER - AXULO INC")
-                    name = input("Enter member name: ")
-                    email = input("Enter email: ")
-                    address = input("Enter address: ")
-                    
-                    member = axulo_library.member_manager.add_member(name, email, address)
-                    print(f"✅ Member added successfully! ID: {member.member_id}")
-                    
-                elif member_choice == '5':
-                    break
-                else:
-                    print("❌ Invalid choice. Please try again.")
-                    
-        elif choice == '4':
-            # Transactions
-            transactions = axulo_library.transaction_manager.get_recent_transactions(10)
-            print(f"\nRECENT TRANSACTIONS - AXULO INC LIBRARY")
-            print(f"{'ID':<10} {'Type':<10} {'Member ID':<10} {'Book ID':<10} {'Date':<20}")
-            print("-"*60)
-            for transaction in transactions:
-                print(f"{transaction.transaction_id:<10} {transaction.transaction_type:<10} {transaction.member_id:<10} {transaction.book_id:<10} {transaction.transaction_date.strftime('%Y-%m-%d %H:%M'):<20}")
-                
-        elif choice == '5':
-            # Statistics
-            stats = axulo_library.get_library_stats()
-            print(f"\nLIBRARY STATISTICS - AXULO INC")
-            print(f"📚 Books: {stats['book_statistics']['total_books']} total, {stats['book_statistics']['available_books']} available, {stats['book_statistics']['borrowed_books']} borrowed")
-            print(f"👥 Members: {stats['member_statistics']['total_members']} total, {stats['member_statistics']['active_members']} active, {stats['member_statistics']['inactive_members']} inactive")
-            print(f"📊 Transactions: {stats['transaction_count']} total")
-            print(f"🕒 System Uptime: {stats['system_uptime']}")
-            
-        elif choice == '6':
-            # Add sample data
-            axulo_library.add_sample_data()
-            print("✅ Sample data added successfully by Axulo Inc System!")
-            
-        elif choice == '7':
-            print(f"\nThank you for using {axulo_library.company.name} Library System!")
-            print(f"{axulo_library.company.slogan}")
-            break
-            
-        else:
-            print("❌ Invalid choice. Please enter a number between 1-7.")
+    print("\n" + "="*60)
+    print("AXULO INC - COMPANY INFORMATION")
+    print("="*60)
+    print(f"Company: {company.name}")
+    print(f"Slogan: {company.slogan}")
+    print(f"Project: {project.project_name}")
+    print(f"Version: {company.version}")
+    print("="*60)
+    
+    # Initialize library system
+    library = AxuloLibrarySystem()
+    
+    # Demo the system
+    demo_library_system(library)
+    
+    # Show system overview
+    print("\n" + "="*60)
+    print("SYSTEM OVERVIEW")
+    print("="*60)
+    print(library)
+    
+    # Export data
+    export_data = library.export_data()
+    print("\n" + "="*60)
+    print("SYSTEM DATA EXPORT")
+    print("="*60)
+    print(export_data)
 
-if __name__ == '__main__':
-    main()
+
+def demo_library_system(library):
+    """Demonstrate the library system functionality"""
+    print("\n" + "="*60)
+    print("DEMONSTRATING AXULO LIBRARY SYSTEM")
+    print("="*60)
+    
+    # Add sample books
+    print("\n📚 ADDING SAMPLE BOOKS...")
+    books = [
+        ("Things Fall Apart", "Chinua Achebe", "9780385474542", "African Literature", 1958),
+        ("Half of a Yellow Sun", "Chimamanda Ngozi Adichie", "9780007200283", "Historical Fiction", 2006),
+        ("Nervous Conditions", "Tsitsi Dangarembga", "9780954702335", "Coming-of-Age", 1988),
+        ("The River Between", "Ngũgĩ wa Thiong'o", "9780435905484", "African Literature", 1965),
+        ("So Long a Letter", "Mariama Bâ", "9780435919887", "Epistolary Novel", 1979)
+    ]
+    
+    for title, author, isbn, genre, year in books:
+        book = library.add_new_book(title, author, isbn, genre, year)
+        print(f"  ✓ Added: {book.title} by {book.author}")
+    
+    # Register sample members with authentic African names
+    print("\n👥 REGISTERING LIBRARY MEMBERS...")
+    members = [
+        ("Itumeleng Motsoahae", "itumeleng@motsoahae.co.za", "123 Heritage Road, Pretoria"),
+        ("Lerato Maseko", "lerato.maseko@email.com", "456 Royal Avenue, Johannesburg"),
+        ("Thabang Ndlovu", "thabang.ndlovu@email.com", "789 Wisdom Street, Cape Town"),
+        ("Naledi Khumalo", "naledi.khumalo@email.com", "321 Knowledge Lane, Durban"),
+        ("Kgosi Modise", "kgosi.modise@email.com", "654 Culture Road, Bloemfontein")
+    ]
+    
+    for name, email, address in members:
+        member = library.register_new_member(name, email, address)
+        print(f"  ✓ Registered: {member.name} ({member.member_id})")
+    
+    # Demonstrate borrowing
+    print("\n🔄 DEMONSTRATING BOOK BORROWING...")
+    members_list = library.member_manager.get_active_members()
+    books_list = library.book_manager.get_available_books()
+    
+    if len(members_list) >= 2 and len(books_list) >= 2:
+        # Itumeleng Motsoahae borrows Things Fall Apart
+        result1 = library.borrow_book(members_list[0].member_id, books_list[0].book_id)
+        print(f"  {result1['message']}")
+        
+        # Lerato Maseko borrows Half of a Yellow Sun
+        result2 = library.borrow_book(members_list[1].member_id, books_list[1].book_id)
+        print(f"  {result2['message']}")
+    
+    # Show system stats
+    print("\n📊 SYSTEM STATISTICS:")
+    stats = library.get_system_overview()
+    print(f"  Books: {stats['books']['total_books']} total, {stats['books']['available_books']} available")
+    print(f"  Members: {stats['members']['total_members']} total, {stats['members']['active_members']} active")
+    print(f"  Transactions: {stats['transactions']['total_transactions']} total")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n\n⏹️  Axulo Library System shutdown gracefully.")
+        sys.exit(0)
+    except Exception as e:
+        print(f"\n\n❌ Error: {e}")
+        sys.exit(1)

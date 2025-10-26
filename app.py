@@ -1,138 +1,158 @@
 """
-Axulo Inc - Library Management System Web Application
-Flask web interface for Axulo Digital Library
+Axulo Digital Library - Web Application
+Flask-based web interface for Axulo Inc Library Management System
 """
 
-from flask import Flask, render_template, request, jsonify, session, redirect, url_for
-from src.axulo_library import axulo_library
+from flask import Flask, render_template, request, jsonify, redirect, url_for
+from src.axulo_library import AxuloLibrarySystem
+from src.axulo_brand import AxuloBrand
+import json
 import os
 
 app = Flask(__name__)
-app.secret_key = 'axulo-library-secret-key-2024'
+app.secret_key = 'axulo_library_secret_2024'
 
-# Initialize the library system
-library = axulo_library
+# Initialize Axulo Library System
+library = AxuloLibrarySystem()
+
+def enhance_stats_data(stats):
+    """Enhance stats data with additional information for the dashboard"""
+    enhanced_stats = stats.copy()
+    
+    # Add recent books (last 3)
+    enhanced_stats['books']['recent_books'] = [
+        book.get_book_info() for book in library.book_manager.books[-3:]
+    ][::-1]  # Reverse to show newest first
+    
+    # Add recent members (last 3)
+    enhanced_stats['members']['recent_members'] = [
+        member.get_member_info() for member in library.member_manager.members[-3:]
+    ][::-1]  # Reverse to show newest first
+    
+    return enhanced_stats
 
 @app.route('/')
 def index():
-    """Axulo Inc - Library Homepage"""
-    system_info = library.get_system_info()
-    return render_template('index.html', system_info=system_info, library=library)
+    """Axulo Library Dashboard"""
+    system_info = library.get_system_overview()
+    return render_template('index.html', 
+                         system_info=system_info,
+                         brand=AxuloBrand)
 
 @app.route('/dashboard')
 def dashboard():
-    """Axulo Inc - Library Dashboard"""
-    stats = library.get_library_stats()
-    recent_books = library.book_manager.books[-5:] if library.book_manager.books else []
-    recent_members = library.member_manager.members[-5:] if library.member_manager.members else []
-    
-    return render_template('dashboard.html', 
-                         stats=stats, 
-                         recent_books=recent_books,
-                         recent_members=recent_members,
-                         library=library)
+    """Main Dashboard"""
+    stats = library.get_system_overview()
+    enhanced_stats = enhance_stats_data(stats)
+    return render_template('dashboard.html',
+                         stats=enhanced_stats,
+                         brand=AxuloBrand)
 
 @app.route('/books')
 def books():
-    """Axulo Inc - Books Management"""
-    all_books = library.book_manager.books
-    available_books = library.book_manager.get_available_books()
-    borrowed_books = library.book_manager.get_borrowed_books()
-    
+    """Books Management"""
+    books_list = library.book_manager.books
     return render_template('books.html',
-                         all_books=all_books,
-                         available_books=available_books,
-                         borrowed_books=borrowed_books,
-                         library=library)
+                         books=books_list,
+                         brand=AxuloBrand)
 
 @app.route('/members')
 def members():
-    """Axulo Inc - Members Management"""
-    all_members = library.member_manager.members
-    active_members = library.member_manager.get_active_members()
-    inactive_members = library.member_manager.get_inactive_members()
-    
+    """Members Management"""
+    members_list = library.member_manager.members
     return render_template('members.html',
-                         all_members=all_members,
-                         active_members=active_members,
-                         inactive_members=inactive_members,
-                         library=library)
+                         members=members_list,
+                         brand=AxuloBrand)
 
 @app.route('/transactions')
 def transactions():
-    """Axulo Inc - Transactions View"""
-    all_transactions = library.transaction_manager.transactions
-    recent_transactions = library.transaction_manager.get_recent_transactions(10)
+    """Transactions Management"""
+    transactions_list = library.transaction_manager.transactions
+    # Get data for modals
+    members_data = [member.get_member_info() for member in library.member_manager.members]
+    books_data = [book.get_book_info() for book in library.book_manager.books]
     
     return render_template('transactions.html',
-                         all_transactions=all_transactions,
-                         recent_transactions=recent_transactions,
-                         library=library)
+                         transactions=transactions_list,
+                         transactions_page_members=members_data,
+                         transactions_page_books=books_data,
+                         brand=AxuloBrand)
 
 # API Routes
-@app.route('/api/system-info')
-def api_system_info():
-    """Axulo Inc - System Information API"""
-    return jsonify(library.get_system_info())
-
-@app.route('/api/stats')
-def api_stats():
-    """Axulo Inc - Library Statistics API"""
-    return jsonify(library.get_library_stats())
-
-@app.route('/api/books')
+@app.route('/api/books', methods=['GET', 'POST'])
 def api_books():
-    """Axulo Inc - Books API"""
+    """Books API"""
+    if request.method == 'POST':
+        data = request.json
+        book = library.add_new_book(
+            title=data['title'],
+            author=data['author'],
+            isbn=data.get('isbn', ''),
+            genre=data.get('genre', ''),
+            publication_year=data.get('publication_year', 2024)
+        )
+        return jsonify({'success': True, 'book': book.get_book_info()})
+    
     books_data = [book.get_book_info() for book in library.book_manager.books]
     return jsonify(books_data)
 
-@app.route('/api/members')
+@app.route('/api/members', methods=['GET', 'POST'])
 def api_members():
-    """Axulo Inc - Members API"""
+    """Members API"""
+    if request.method == 'POST':
+        data = request.json
+        member = library.register_new_member(
+            name=data['name'],
+            email=data['email'],
+            address=data.get('address', '')
+        )
+        return jsonify({'success': True, 'member': member.get_member_info()})
+    
     members_data = [member.get_member_info() for member in library.member_manager.members]
     return jsonify(members_data)
 
-@app.route('/api/transactions')
+@app.route('/api/transactions', methods=['GET'])
 def api_transactions():
-    """Axulo Inc - Transactions API"""
-    transactions_data = [transaction.get_transaction_info() for transaction in library.transaction_manager.transactions]
+    """Transactions API"""
+    transactions_data = [txn.get_transaction_info() for txn in library.transaction_manager.transactions]
     return jsonify(transactions_data)
 
-@app.route('/api/add-sample-data', methods=['POST'])
-def api_add_sample_data():
-    """Axulo Inc - Add Sample Data API"""
-    library.add_sample_data()
-    return jsonify({"message": "Sample data added successfully by Axulo Inc System"})
+@app.route('/api/borrow', methods=['POST'])
+def api_borrow():
+    """Borrow Book API"""
+    data = request.json
+    result = library.borrow_book(data['member_id'], data['book_id'])
+    return jsonify(result)
 
-@app.route('/api/borrow-book', methods=['POST'])
-def api_borrow_book():
-    """Axulo Inc - Borrow Book API"""
-    data = request.get_json()
-    book_id = data.get('book_id')
-    member_id = data.get('member_id')
-    
-    success, message = library.borrow_book(book_id, member_id)
-    return jsonify({"success": success, "message": message})
+@app.route('/api/return', methods=['POST'])
+def api_return():
+    """Return Book API"""
+    data = request.json
+    result = library.return_book(data['member_id'], data['book_id'])
+    return jsonify(result)
 
-@app.route('/api/return-book', methods=['POST'])
-def api_return_book():
-    """Axulo Inc - Return Book API"""
-    data = request.get_json()
-    book_id = data.get('book_id')
-    member_id = data.get('member_id')
-    
-    success, message = library.return_book(book_id, member_id)
-    return jsonify({"success": success, "message": message})
+@app.route('/api/search/books')
+def api_search_books():
+    """Search Books API"""
+    query = request.args.get('q', '')
+    results = library.search_books(query)
+    return jsonify([book.get_book_info() for book in results])
+
+@app.route('/api/stats')
+def api_stats():
+    """System Statistics API"""
+    stats = library.get_system_overview()
+    enhanced_stats = enhance_stats_data(stats)
+    return jsonify(enhanced_stats)
+
+@app.route('/api/export')
+def api_export():
+    """Export Data API"""
+    format_type = request.args.get('format', 'json')
+    data = library.export_data(format_type)
+    return jsonify(json.loads(data) if format_type == 'json' else data)
 
 if __name__ == '__main__':
-    # Add sample data for demonstration
-    library.add_sample_data()
-    
-    # Display Axulo Inc banner
-    library.display_system_banner()
-    
-    print(f"🚀 {library.company.name} Library System starting...")
-    print(f"💡 {library.company.slogan}")
-    print(f"🌐 Access the system at: http://localhost:5000")
-    
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    print(AxuloBrand.get_header())
+    print("Starting Axulo Digital Library Web Interface...")
+    app.run(host='0.0.0.0', port=5000, debug=True)

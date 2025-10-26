@@ -1,272 +1,326 @@
-// Axulo Inc - Library Management System JavaScript
-console.log('🚀 Axulo Inc Library System initialized');
+/**
+ * Axulo Inc - Custom JavaScript
+ * Library Management System
+ */
 
-// Axulo Branding Configuration
-const AXULO_CONFIG = {
-    company: 'Axulo Inc',
-    slogan: 'Innovating Digital Solutions',
-    version: '1.0.0',
-    apiBase: '/api'
-};
-
-// Utility Functions
-class AxuloUtils {
-    static formatDate(dateString) {
-        const date = new Date(dateString);
-        return date.toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'short',
-            day: 'numeric'
+class AxuloLibraryUI {
+    constructor() {
+        this.init();
+    }
+    
+    init() {
+        this.bindEvents();
+        this.loadInitialData();
+    }
+    
+    bindEvents() {
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('input', this.debounce(this.handleSearch.bind(this), 300));
+        }
+        
+        // Form submissions
+        const forms = document.querySelectorAll('form[data-axulo-form]');
+        forms.forEach(form => {
+            form.addEventListener('submit', this.handleFormSubmit.bind(this));
+        });
+        
+        // Modal handlers
+        const modals = document.querySelectorAll('[data-axulo-modal]');
+        modals.forEach(modal => {
+            modal.addEventListener('show.bs.modal', this.handleModalShow.bind(this));
         });
     }
-
-    static showNotification(message, type = 'info') {
-        // Create notification element
-        const notification = document.createElement('div');
-        notification.className = `alert alert-${type} alert-dismissible fade show`;
-        notification.innerHTML = `
-            <strong>${AXULO_CONFIG.company}:</strong> ${message}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        `;
-        
-        // Add to page
-        const container = document.querySelector('.container');
-        container.insertBefore(notification, container.firstChild);
-        
-        // Auto remove after 5 seconds
-        setTimeout(() => {
-            if (notification.parentNode) {
-                notification.remove();
-            }
-        }, 5000);
-    }
-
-    static async apiCall(endpoint, options = {}) {
-        try {
-            const response = await fetch(`${AXULO_CONFIG.apiBase}${endpoint}`, {
-                headers: {
-                    'Content-Type': 'application/json',
-                    ...options.headers
-                },
-                ...options
-            });
-            
-            if (!response.ok) {
-                throw new Error(`API error: ${response.status}`);
-            }
-            
-            return await response.json();
-        } catch (error) {
-            console.error('Axulo API Error:', error);
-            this.showNotification('System temporarily unavailable', 'danger');
-            throw error;
-        }
-    }
-}
-
-// Dashboard Functions
-class AxuloDashboard {
-    static async refreshStats() {
-        try {
-            const stats = await AxuloUtils.apiCall('/stats');
-            this.updateStatsDisplay(stats);
-            AxuloUtils.showNotification('Dashboard updated successfully', 'success');
-        } catch (error) {
-            console.error('Failed to refresh stats:', error);
-        }
-    }
-
-    static updateStatsDisplay(stats) {
-        // Update statistics cards
-        const elements = {
-            totalBooks: document.querySelector('.axulo-stat-card:nth-child(1) h3'),
-            totalMembers: document.querySelector('.axulo-stat-card:nth-child(2) h3'),
-            totalTransactions: document.querySelector('.axulo-stat-card:nth-child(3) h3')
+    
+    debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
         };
-
-        if (elements.totalBooks) {
-            elements.totalBooks.textContent = stats.book_statistics.total_books;
-        }
-        if (elements.totalMembers) {
-            elements.totalMembers.textContent = stats.member_statistics.total_members;
-        }
-        if (elements.totalTransactions) {
-            elements.totalTransactions.textContent = stats.transaction_count;
-        }
     }
-}
-
-// Book Management Functions
-class AxuloBooks {
-    static async loadBooks() {
+    
+    async handleSearch(event) {
+        const query = event.target.value.trim();
+        if (query.length < 2) return;
+        
         try {
-            const books = await AxuloUtils.apiCall('/books');
-            this.displayBooks(books);
+            const response = await fetch(`/api/search/books?q=${encodeURIComponent(query)}`);
+            const results = await response.json();
+            this.displaySearchResults(results);
         } catch (error) {
-            console.error('Failed to load books:', error);
+            console.error('Search failed:', error);
+            this.showNotification('Search failed. Please try again.', 'error');
         }
     }
-
-    static displayBooks(books) {
-        const container = document.getElementById('books-container');
-        if (!container) return;
-
-        if (books.length === 0) {
-            container.innerHTML = '<p class="text-muted">No books available in the library.</p>';
+    
+    displaySearchResults(results) {
+        const resultsContainer = document.getElementById('searchResults');
+        if (!resultsContainer) return;
+        
+        if (results.length === 0) {
+            resultsContainer.innerHTML = '<p class="text-muted">No books found.</p>';
             return;
         }
-
-        const booksHTML = books.map(book => `
-            <div class="col-md-6 col-lg-4 mb-4">
-                <div class="card h-100 axulo-card">
+        
+        const html = results.map(book => `
+            <div class="col-md-6 col-lg-4 mb-3">
+                <div class="card h-100">
                     <div class="card-body">
                         <h6 class="card-title">${book.title}</h6>
                         <p class="card-text text-muted small">by ${book.author}</p>
                         <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted">${book.genre}</small>
                             <span class="badge ${book.is_available ? 'bg-success' : 'bg-warning'}">
                                 ${book.is_available ? 'Available' : 'Borrowed'}
                             </span>
+                            <small class="text-muted">${book.genre}</small>
                         </div>
-                    </div>
-                    <div class="card-footer bg-transparent">
-                        <small class="text-muted">ID: ${book.book_id}</small>
                     </div>
                 </div>
             </div>
         `).join('');
-
-        container.innerHTML = booksHTML;
+        
+        resultsContainer.innerHTML = `<div class="row">${html}</div>`;
     }
-
-    static async addSampleData() {
+    
+    async handleFormSubmit(event) {
+        event.preventDefault();
+        const form = event.target;
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        
+        // Show loading state
+        submitBtn.innerHTML = '<span class="axulo-loading"></span> Processing...';
+        submitBtn.disabled = true;
+        
         try {
-            const result = await AxuloUtils.apiCall('/add-sample-data', {
-                method: 'POST'
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+            
+            // For borrow/return forms, we need to send as JSON
+            const isBorrowReturn = form.action.includes('/api/borrow') || form.action.includes('/api/return');
+            
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
             });
-            AxuloUtils.showNotification(result.message, 'success');
-            setTimeout(() => location.reload(), 1500);
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                this.showNotification(result.message || 'Operation completed successfully!', 'success');
+                
+                // Reset form only for add operations
+                if (form.action.includes('/api/books') || form.action.includes('/api/members')) {
+                    form.reset();
+                }
+                
+                // Close modal if exists
+                const modal = bootstrap.Modal.getInstance(form.closest('.modal'));
+                if (modal) modal.hide();
+                
+                // Refresh page data after a short delay
+                setTimeout(() => {
+                    if (form.action.includes('/api/borrow') || form.action.includes('/api/return')) {
+                        // For borrow/return, reload the transactions page
+                        if (window.location.pathname === '/transactions') {
+                            window.location.reload();
+                        }
+                    } else {
+                        // For other operations, reload the current page
+                        window.location.reload();
+                    }
+                }, 1500);
+            } else {
+                this.showNotification(result.message || 'Operation failed.', 'error');
+            }
+            
         } catch (error) {
-            console.error('Failed to add sample data:', error);
+            console.error('Form submission failed:', error);
+            this.showNotification('An error occurred. Please try again.', 'error');
+        } finally {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
         }
     }
-}
-
-// Member Management Functions
-class AxuloMembers {
-    static async loadMembers() {
+    
+    handleModalShow(event) {
+        const modal = event.target;
+        const modalType = modal.getAttribute('data-axulo-modal');
+        
+        switch (modalType) {
+            case 'borrow':
+                this.loadBorrowModal(modal);
+                break;
+            case 'return':
+                this.loadReturnModal(modal);
+                break;
+        }
+    }
+    
+    async loadBorrowModal(modal) {
         try {
-            const members = await AxuloUtils.apiCall('/members');
-            this.displayMembers(members);
+            const [booksResponse, membersResponse] = await Promise.all([
+                fetch('/api/books'),
+                fetch('/api/members')
+            ]);
+            
+            const [books, members] = await Promise.all([
+                booksResponse.json(),
+                membersResponse.json()
+            ]);
+            
+            const availableBooks = books.filter(book => book.is_available);
+            const activeMembers = members.filter(member => member.is_active);
+            
+            const booksSelect = modal.querySelector('#bookSelect');
+            const membersSelect = modal.querySelector('#memberSelect');
+            
+            if (booksSelect) {
+                booksSelect.innerHTML = '<option value="">Choose a book...</option>' + 
+                    availableBooks.map(book => 
+                        `<option value="${book.book_id}">${book.title} by ${book.author}</option>`
+                    ).join('');
+            }
+            
+            if (membersSelect) {
+                membersSelect.innerHTML = '<option value="">Choose a member...</option>' + 
+                    activeMembers.map(member => 
+                        `<option value="${member.member_id}">${member.name} (${member.member_id})</option>`
+                    ).join('');
+            }
+            
         } catch (error) {
-            console.error('Failed to load members:', error);
+            console.error('Modal data loading failed:', error);
+            this.showNotification('Failed to load modal data', 'error');
         }
     }
-
-    static displayMembers(members) {
-        const container = document.getElementById('members-container');
-        if (!container) return;
-
-        if (members.length === 0) {
-            container.innerHTML = '<p class="text-muted">No members registered.</p>';
-            return;
-        }
-
-        const membersHTML = members.map(member => `
-            <div class="col-md-6 col-lg-4 mb-4">
-                <div class="card h-100 axulo-card">
-                    <div class="card-body">
-                        <h6 class="card-title">${member.name}</h6>
-                        <p class="card-text text-muted small">${member.email}</p>
-                        <div class="d-flex justify-content-between align-items-center">
-                            <small class="text-muted">Joined: ${AxuloUtils.formatDate(member.date_joined)}</small>
-                            <span class="badge ${member.is_active ? 'bg-success' : 'bg-secondary'}">
-                                ${member.is_active ? 'Active' : 'Inactive'}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="card-footer bg-transparent">
-                        <small class="text-muted">ID: ${member.member_id}</small>
-                    </div>
-                </div>
-            </div>
-        `).join('');
-
-        container.innerHTML = membersHTML;
-    }
-}
-
-// Transaction Management Functions
-class AxuloTransactions {
-    static async loadTransactions() {
+    
+    async loadReturnModal(modal) {
         try {
-            const transactions = await AxuloUtils.apiCall('/transactions');
-            this.displayTransactions(transactions);
+            const [booksResponse, membersResponse] = await Promise.all([
+                fetch('/api/books'),
+                fetch('/api/members')
+            ]);
+            
+            const [books, members] = await Promise.all([
+                booksResponse.json(),
+                membersResponse.json()
+            ]);
+            
+            const borrowedBooks = books.filter(book => !book.is_available);
+            const activeMembers = members.filter(member => member.is_active);
+            
+            const booksSelect = modal.querySelector('#returnBookSelect');
+            const membersSelect = modal.querySelector('#returnMemberSelect');
+            
+            if (booksSelect) {
+                booksSelect.innerHTML = '<option value="">Choose a book...</option>' + 
+                    borrowedBooks.map(book => 
+                        `<option value="${book.book_id}">${book.title} by ${book.author}</option>`
+                    ).join('');
+            }
+            
+            if (membersSelect) {
+                membersSelect.innerHTML = '<option value="">Choose a member...</option>' + 
+                    activeMembers.map(member => 
+                        `<option value="${member.member_id}">${member.name} (${member.member_id})</option>`
+                    ).join('');
+            }
+            
         } catch (error) {
-            console.error('Failed to load transactions:', error);
+            console.error('Modal data loading failed:', error);
+            this.showNotification('Failed to load modal data', 'error');
         }
     }
-
-    static displayTransactions(transactions) {
-        const container = document.getElementById('transactions-container');
-        if (!container) return;
-
-        if (transactions.length === 0) {
-            container.innerHTML = '<p class="text-muted">No transactions recorded.</p>';
-            return;
-        }
-
-        const transactionsHTML = transactions.map(transaction => `
-            <div class="list-group-item">
-                <div class="d-flex w-100 justify-content-between">
-                    <h6 class="mb-1">
-                        <span class="badge ${transaction.transaction_type === 'borrow' ? 'bg-warning' : 'bg-success'} me-2">
-                            ${transaction.transaction_type.toUpperCase()}
-                        </span>
-                        Transaction ${transaction.transaction_id}
-                    </h6>
-                    <small>${AxuloUtils.formatDate(transaction.transaction_date)}</small>
-                </div>
-                <p class="mb-1">Member: ${transaction.member_id} | Book: ${transaction.book_id}</p>
-                <small class="text-muted">System: ${transaction.system_developer}</small>
-            </div>
-        `).join('');
-
-        container.innerHTML = transactionsHTML;
+    
+    showNotification(message, type = 'info') {
+        // Remove existing notifications
+        const existingAlerts = document.querySelectorAll('.axulo-notification');
+        existingAlerts.forEach(alert => alert.remove());
+        
+        const alertClass = {
+            'success': 'alert-success',
+            'error': 'alert-danger',
+            'warning': 'alert-warning',
+            'info': 'alert-info'
+        }[type] || 'alert-info';
+        
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert ${alertClass} axulo-notification alert-dismissible fade show`;
+        alertDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+        `;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(alertDiv);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+    
+    loadInitialData() {
+        // Load any initial data needed
+        console.log('Axulo Library UI initialized');
     }
 }
 
-// Initialize Axulo System
+// Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', function() {
-    console.log(`🏢 ${AXULO_CONFIG.company} - ${AXULO_CONFIG.slogan}`);
-    console.log(`📚 Library System v${AXULO_CONFIG.version} initialized`);
-    
-    // Initialize modules based on current page
-    const path = window.location.pathname;
-    
-    if (path === '/dashboard' || path === '/') {
-        AxuloDashboard.refreshStats();
-    } else if (path === '/books') {
-        AxuloBooks.loadBooks();
-    } else if (path === '/members') {
-        AxuloMembers.loadMembers();
-    } else if (path === '/transactions') {
-        AxuloTransactions.loadTransactions();
-    }
-
-    // Global event listeners
-    document.addEventListener('click', function(e) {
-        if (e.target.classList.contains('axulo-refresh')) {
-            location.reload();
-        }
-    });
+    window.axuloUI = new AxuloLibraryUI();
 });
 
-// Global functions for HTML onclick attributes
-function refreshData() {
-    AxuloDashboard.refreshStats();
+// Utility functions
+function formatDate(dateString) {
+    return new Date(dateString).toLocaleDateString();
 }
 
-function addSampleData() {
-    AxuloBooks.addSampleData();
+function formatDateTime(dateString) {
+    return new Date(dateString).toLocaleString();
+}
+
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+        window.axuloUI.showNotification('Copied to clipboard!', 'success');
+    });
+}
+
+// Enhanced modal loading for transactions page
+function loadModalData() {
+    if (window.axuloUI) {
+        // Load both modals
+        const borrowModal = document.getElementById('borrowModal');
+        const returnModal = document.getElementById('returnModal');
+        
+        if (borrowModal) {
+            window.axuloUI.loadBorrowModal(borrowModal);
+        }
+        if (returnModal) {
+            window.axuloUI.loadReturnModal(returnModal);
+        }
+    }
+}
+
+// Auto-load modals when transactions page loads
+if (window.location.pathname === '/transactions') {
+    document.addEventListener('DOMContentLoaded', loadModalData);
 }

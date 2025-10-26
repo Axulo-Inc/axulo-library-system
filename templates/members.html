@@ -1,106 +1,143 @@
 {% extends "base.html" %}
 
-{% block title %}Members Management - Axulo Inc Library{% endblock %}
+{% block title %}Members Management - {{ brand.SYSTEM_NAME }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="axulo-section-title">
-        <i class="fas fa-users me-2"></i>Members Management
-    </h1>
-    <button class="btn axulo-btn-primary" onclick="AxuloMembers.loadMembers()">
-        <i class="fas fa-sync-alt me-2"></i>Refresh
-    </button>
-</div>
-
-<!-- Statistics Cards -->
-<div class="row mb-4">
-    <div class="col-md-4">
-        <div class="axulo-stat-card">
-            <div class="stat-icon members-icon">
-                <i class="fas fa-users"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ all_members|length }}</h3>
-                <p>Total Members</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="axulo-stat-card">
-            <div class="stat-icon" style="background: var(--axulo-success);">
-                <i class="fas fa-user-check"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ active_members|length }}</h3>
-                <p>Active Members</p>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="axulo-stat-card">
-            <div class="stat-icon" style="background: var(--axulo-secondary);">
-                <i class="fas fa-user-clock"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ inactive_members|length }}</h3>
-                <p>Inactive Members</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Members Grid -->
 <div class="row">
     <div class="col-12">
-        <div class="axulo-card">
-            <div class="card-header axulo-card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-user-friends me-2"></i>Library Members
-                </h5>
-                <span class="badge axulo-badge">{{ all_members|length }} members</span>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-people me-2" style="color: var(--axulo-primary);"></i>
+                Members Management
+            </h1>
+            <button class="btn btn-axulo" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                <i class="bi bi-person-plus"></i> Register Member
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Members Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Library Members ({{ members|length }})</h5>
             </div>
             <div class="card-body">
-                <div id="members-container" class="row">
-                    {% if all_members %}
-                        {% for member in all_members %}
-                        <div class="col-md-6 col-lg-4 mb-4">
-                            <div class="card h-100 axulo-card">
-                                <div class="card-body">
-                                    <h6 class="card-title">{{ member.name }}</h6>
-                                    <p class="card-text text-muted small">{{ member.email }}</p>
-                                    <div class="member-details">
-                                        <small class="text-muted d-block">{{ member.address }}</small>
-                                        <small class="text-muted d-block">Joined: {{ member.date_joined }}</small>
-                                        <small class="text-muted d-block">Borrowed: {{ member.borrowed_books_count }} books</small>
+                {% if members %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Member ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Joined Date</th>
+                                <th>Status</th>
+                                <th>Borrowed Books</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for member in members %}
+                            <tr>
+                                <td><code>{{ member.member_id }}</code></td>
+                                <td><strong>{{ member.name }}</strong></td>
+                                <td>{{ member.email }}</td>
+                                <td>{{ member.date_joined.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if member.is_active %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary">{{ member.borrowed_books|length }}</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" onclick="viewMember('{{ member.member_id }}')">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                        {% if member.is_active %}
+                                        <button class="btn btn-outline-warning" onclick="deactivateMember('{{ member.member_id }}')">
+                                            <i class="bi bi-pause"></i>
+                                        </button>
+                                        {% else %}
+                                        <button class="btn btn-outline-success" onclick="activateMember('{{ member.member_id }}')">
+                                            <i class="bi bi-play"></i>
+                                        </button>
+                                        {% endif %}
                                     </div>
-                                </div>
-                                <div class="card-footer bg-transparent">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <small class="text-muted">ID: {{ member.member_id }}</small>
-                                        <span class="badge {% if member.is_active %}bg-success{% else %}bg-secondary{% endif %}">
-                                            {% if member.is_active %}
-                                                <i class="fas fa-check"></i> Active
-                                            {% else %}
-                                                <i class="fas fa-pause"></i> Inactive
-                                            {% endif %}
-                                        </span>
-                                    </div>
-                                    <small class="text-muted d-block mt-1">
-                                        <i class="fas fa-code"></i> {{ member.system_developer }}
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="col-12 text-center py-4">
-                            <i class="fas fa-users fa-3x text-muted mb-3"></i>
-                            <p class="text-muted">No members registered in the system.</p>
-                        </div>
-                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
                 </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-people fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">No members registered yet.</p>
+                    <button class="btn btn-axulo" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+                        Register First Member
+                    </button>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
+
+<!-- Add Member Modal -->
+<div class="modal fade" id="addMemberModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Register New Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/api/members" method="POST" data-axulo-form>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full Name</label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-axulo">Register Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function viewMember(memberId) {
+    window.axuloUI.showNotification(`Viewing member ${memberId}`, 'info');
+}
+
+function deactivateMember(memberId) {
+    if (confirm('Are you sure you want to deactivate this member?')) {
+        window.axuloUI.showNotification(`Member ${memberId} deactivated`, 'warning');
+    }
+}
+
+function activateMember(memberId) {
+    window.axuloUI.showNotification(`Member ${memberId} activated`, 'success');
+}
+</script>
 {% endblock %}

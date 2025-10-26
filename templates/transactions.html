@@ -1,99 +1,224 @@
 {% extends "base.html" %}
 
-{% block title %}Transactions - Axulo Inc Library{% endblock %}
+{% block title %}Transactions - {{ brand.SYSTEM_NAME }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="axulo-section-title">
-        <i class="fas fa-exchange-alt me-2"></i>Library Transactions
-    </h1>
-    <button class="btn axulo-btn-primary" onclick="AxuloTransactions.loadTransactions()">
-        <i class="fas fa-sync-alt me-2"></i>Refresh
-    </button>
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-arrow-left-right me-2" style="color: var(--axulo-primary);"></i>
+                Transactions Management
+            </h1>
+            <div class="btn-group">
+                <button class="btn btn-axulo" data-bs-toggle="modal" data-bs-target="#borrowModal">
+                    <i class="bi bi-arrow-up"></i> Borrow Book
+                </button>
+                <button class="btn btn-outline-axulo" data-bs-toggle="modal" data-bs-target="#returnModal">
+                    <i class="bi bi-arrow-down"></i> Return Book
+                </button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <!-- Statistics Cards -->
 <div class="row mb-4">
-    <div class="col-md-4">
-        <div class="axulo-stat-card">
-            <div class="stat-icon transactions-icon">
-                <i class="fas fa-exchange-alt"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ all_transactions|length }}</h3>
-                <p>Total Transactions</p>
+    <div class="col-md-4 mb-3">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Total Transactions</h6>
+                <h3 class="text-primary">{{ transactions|length }}</h3>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="axulo-stat-card">
-            <div class="stat-icon" style="background: var(--axulo-warning);">
-                <i class="fas fa-arrow-right"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ all_transactions|selectattr('transaction_type', 'equalto', 'borrow')|list|length }}</h3>
-                <p>Borrow Transactions</p>
+    <div class="col-md-4 mb-3">
+        <div class="card border-warning">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Active Borrowings</h6>
+                <h3 class="text-warning">{{ transactions|selectattr('status', 'equalto', 'active')|list|length }}</h3>
             </div>
         </div>
     </div>
-    <div class="col-md-4">
-        <div class="axulo-stat-card">
-            <div class="stat-icon" style="background: var(--axulo-success);">
-                <i class="fas fa-arrow-left"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ all_transactions|selectattr('transaction_type', 'equalto', 'return')|list|length }}</h3>
-                <p>Return Transactions</p>
+    <div class="col-md-4 mb-3">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <h6 class="card-title text-muted">Completed</h6>
+                <h3 class="text-success">{{ transactions|selectattr('status', 'equalto', 'completed')|list|length }}</h3>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Transactions List -->
+<!-- Transactions Table -->
 <div class="row">
     <div class="col-12">
-        <div class="axulo-card">
-            <div class="card-header axulo-card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">
-                    <i class="fas fa-history me-2"></i>Transaction History
-                </h5>
-                <span class="badge axulo-badge">{{ all_transactions|length }} transactions</span>
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">All Transactions ({{ transactions|length }})</h5>
             </div>
             <div class="card-body">
-                <div id="transactions-container">
-                    {% if recent_transactions %}
-                        <div class="list-group">
-                            {% for transaction in recent_transactions %}
-                            <div class="list-group-item">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h6 class="mb-1">
-                                        <span class="badge {% if transaction.transaction_type == 'borrow' %}bg-warning{% else %}bg-success{% endif %} me-2">
-                                            {{ transaction.transaction_type|upper }}
-                                        </span>
-                                        Transaction {{ transaction.transaction_id }}
-                                    </h6>
-                                    <small>{{ transaction.transaction_date }}</small>
-                                </div>
-                                <p class="mb-1">
-                                    <strong>Member:</strong> {{ transaction.member_id }} | 
-                                    <strong>Book:</strong> {{ transaction.book_id }}
-                                </p>
-                                <small class="text-muted">
-                                    <i class="fas fa-code me-1"></i> {{ transaction.system_developer }}
-                                </small>
-                            </div>
+                {% if transactions %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Type</th>
+                                <th>Member</th>
+                                <th>Book</th>
+                                <th>Date</th>
+                                <th>Due Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                            <tr>
+                                <td><code>{{ transaction.transaction_id }}</code></td>
+                                <td>
+                                    {% if transaction.transaction_type == 'borrow' %}
+                                    <span class="badge bg-primary">BORROW</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">RETURN</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small>
+                                        {% for member in transactions_page_members %}
+                                            {% if member.member_id == transaction.member_id %}
+                                                {{ member.name }}<br>
+                                                <code class="text-muted">{{ transaction.member_id }}</code>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </small>
+                                </td>
+                                <td>
+                                    <small>
+                                        {% for book in transactions_page_books %}
+                                            {% if book.book_id == transaction.book_id %}
+                                                {{ book.title }}<br>
+                                                <code class="text-muted">{{ transaction.book_id }}</code>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </small>
+                                </td>
+                                <td>{{ transaction.transaction_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if transaction.due_date %}
+                                    {{ transaction.due_date.strftime('%Y-%m-%d') }}
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if transaction.status == 'active' %}
+                                    <span class="badge bg-success">Active</span>
+                                    {% elif transaction.status == 'completed' %}
+                                    <span class="badge bg-secondary">Completed</span>
+                                    {% elif transaction.status == 'overdue' %}
+                                    <span class="badge bg-danger">Overdue</span>
+                                    {% else %}
+                                    <span class="badge bg-warning">{{ transaction.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
                             {% endfor %}
-                        </div>
-                    {% else %}
-                        <div class="text-center py-4">
-                            <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
-                            <p class="text-muted">No transactions recorded yet.</p>
-                            <p class="text-muted small">Transactions will appear here when members borrow or return books.</p>
-                        </div>
-                    {% endif %}
+                        </tbody>
+                    </table>
                 </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="bi bi-arrow-left-right fs-1 text-muted"></i>
+                    <p class="text-muted mt-2">No transactions recorded yet.</p>
+                    <button class="btn btn-axulo" data-bs-toggle="modal" data-bs-target="#borrowModal">
+                        Create First Transaction
+                    </button>
+                </div>
+                {% endif %}
             </div>
         </div>
     </div>
 </div>
+
+<!-- Borrow Modal -->
+<div class="modal fade" id="borrowModal" tabindex="-1" data-axulo-modal="borrow">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Borrow Book</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/api/borrow" method="POST" data-axulo-form>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="memberSelect" class="form-label">Select Member</label>
+                        <select class="form-select" id="memberSelect" name="member_id" required>
+                            <option value="">Choose a member...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="bookSelect" class="form-label">Select Book</label>
+                        <select class="form-select" id="bookSelect" name="book_id" required>
+                            <option value="">Choose a book...</option>
+                        </select>
+                    </div>
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="bi bi-info-circle"></i>
+                            Books are due in 14 days from borrowing date.
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-axulo">Borrow Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Return Modal -->
+<div class="modal fade" id="returnModal" tabindex="-1" data-axulo-modal="return">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Return Book</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form action="/api/return" method="POST" data-axulo-form>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="returnMemberSelect" class="form-label">Select Member</label>
+                        <select class="form-select" id="returnMemberSelect" name="member_id" required>
+                            <option value="">Choose a member...</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="returnBookSelect" class="form-label">Select Book to Return</label>
+                        <select class="form-select" id="returnBookSelect" name="book_id" required>
+                            <option value="">Choose a book...</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success">Return Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Enhanced modal handling is now in axulo-script.js
+// This page will automatically use the enhanced functionality
+
+function viewTransaction(transactionId) {
+    window.axuloUI.showNotification(`Viewing transaction ${transactionId}`, 'info');
+}
+</script>
 {% endblock %}

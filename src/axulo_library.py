@@ -1,206 +1,194 @@
 """
 Axulo Inc - Main Library Management System
-Core system implementation
+Core integration module
 """
 
-from .axulo_brand import AxuloCompany, AxuloProject
-from .book import AxuloBookManager, Book
-from .member import AxuloMemberManager, Member
-from .transaction import AxuloTransactionManager, Transaction
+from .axulo_brand import AxuloBrand
+from .book import AxuloBookManager
+from .member import AxuloMemberManager
+from .transaction import AxuloTransactionManager
+from .database import AxuloDatabase
 from datetime import datetime
+import json
 
 
-class AxuloDigitalLibrary:
-    """
-    Axulo Digital Library Management System
-    Developed by Axulo Inc - Innovating Digital Solutions
-    """
+class AxuloLibrarySystem:
+    """Main library management system - Axulo Inc Implementation"""
     
-    def __init__(self, library_name="Axulo Digital Library"):
-        self.company = AxuloCompany()
-        self.project = AxuloProject()
-        self.library_name = library_name
-        
-        # Initialize managers
+    def __init__(self, db_path="axulo_library.db"):
+        self.brand = AxuloBrand()
         self.book_manager = AxuloBookManager()
         self.member_manager = AxuloMemberManager()
         self.transaction_manager = AxuloTransactionManager()
-        
-        # System metadata
-        self._system_version = "1.0.0"
-        self._established_date = datetime.now()
+        self.database = AxuloDatabase(db_path)
+        self._initialize_system()
     
-    def get_system_info(self):
-        """Get complete system information"""
+    def _initialize_system(self):
+        """Initialize the library system"""
+        print(self.brand.get_header())
+        print("Initializing Axulo Digital Library System...")
+        
+        # Load existing data from database
+        try:
+            self.database.initialize_tables()
+            self._load_data()
+            print("✓ System initialized successfully")
+        except Exception as e:
+            print(f"✗ System initialization failed: {e}")
+    
+    def _load_data(self):
+        """Load data from database"""
+        # Load books
+        books_data = self.database.get_all_books()
+        for book_data in books_data:
+            self.book_manager.add_book(
+                title=book_data['title'],
+                author=book_data['author'],
+                isbn=book_data['isbn'],
+                genre=book_data['genre'],
+                publication_year=book_data['publication_year']
+            )
+        
+        # Load members
+        members_data = self.database.get_all_members()
+        for member_data in members_data:
+            self.member_manager.add_member(
+                name=member_data['name'],
+                email=member_data['email'],
+                address=member_data['address']
+            )
+    
+    def borrow_book(self, member_id, book_id):
+        """Borrow a book - Axulo Inc Process"""
+        member = self.member_manager.find_member_by_id(member_id)
+        book = self.book_manager.find_book_by_id(book_id)
+        
+        if not member:
+            return {'success': False, 'message': 'Member not found'}
+        
+        if not book:
+            return {'success': False, 'message': 'Book not found'}
+        
+        if not book.is_available:
+            return {'success': False, 'message': 'Book not available'}
+        
+        # Create transaction
+        transaction = self.transaction_manager.create_borrow_transaction(
+            member_id=member_id,
+            book_id=book_id
+        )
+        
+        # Update book status
+        book.borrow()
+        
+        # Update member's borrowed books
+        member.borrow_book(book_id)
+        
+        # Save to database
+        self.database.save_transaction(transaction)
+        self.database.update_book_status(book_id, False)
+        
         return {
-            'system_name': self.library_name,
-            'developed_by': self.company.name,
-            'company_slogan': self.company.slogan,
-            'system_version': self._system_version,
-            'established_date': self._established_date.strftime("%Y-%m-%d"),
-            'total_books': len(self.book_manager.books),
-            'total_members': len(self.member_manager.members),
-            'total_transactions': len(self.transaction_manager.transactions)
+            'success': True,
+            'message': f'Book "{book.title}" borrowed successfully',
+            'transaction_id': transaction.transaction_id,
+            'due_date': transaction.due_date
         }
     
-    def display_system_banner(self):
-        """Display Axulo Inc system banner"""
-        banner = f"""
-        ╔═══════════════════════════════════════════════════╗
-        ║                  AXULO INC                        ║
-        ║           Digital Library System                  ║
-        ║                                                   ║
-        ║  🏢 {self.company.name:^40}  ║
-        ║  💡 {self.company.slogan:^40}  ║
-        ║  📚 {self.library_name:^40}  ║
-        ║  🚀 Version {self._system_version:^30}  ║
-        ╚═══════════════════════════════════════════════════╝
-        """
-        print(banner)
+    def return_book(self, member_id, book_id):
+        """Return a book - Axulo Inc Process"""
+        member = self.member_manager.find_member_by_id(member_id)
+        book = self.book_manager.find_book_by_id(book_id)
+        
+        if not member or not book:
+            return {'success': False, 'message': 'Member or book not found'}
+        
+        # Complete transaction
+        transaction = self.transaction_manager.complete_return_transaction(
+            member_id=member_id,
+            book_id=book_id
+        )
+        
+        if not transaction:
+            return {'success': False, 'message': 'No active borrowing transaction found'}
+        
+        # Update book status
+        book.return_book()
+        
+        # Update member's borrowed books
+        member.return_book(book_id)
+        
+        # Save to database
+        self.database.update_transaction(transaction.transaction_id, {
+            'return_date': datetime.now().isoformat(),
+            'status': 'returned'
+        })
+        self.database.update_book_status(book_id, True)
+        
+        return {
+            'success': True,
+            'message': f'Book "{book.title}" returned successfully',
+            'transaction_id': transaction.transaction_id
+        }
     
-    def add_sample_data(self):
-        """Add sample data for demonstration"""
-        # Add sample books
-        sample_books = [
-            ("The Great Gatsby", "F. Scott Fitzgerald", "978-0-7432-7356-5", 1925, "Fiction"),
-            ("To Kill a Mockingbird", "Harper Lee", "978-0-06-112008-4", 1960, "Fiction"),
-            ("1984", "George Orwell", "978-0-452-28423-4", 1949, "Science Fiction"),
-            ("Python Programming", "John Smith", "978-1-234-56789-0", 2023, "Education"),
-            ("Data Structures", "Jane Doe", "978-1-234-56789-1", 2022, "Education"),
-            ("Axulo Tech Guide", "Axulo Team", "978-1-234-56789-2", 2024, "Technology"),
-            ("Digital Innovation", "Sarah Johnson", "978-1-234-56789-3", 2023, "Business")
-        ]
-        
-        for title, author, isbn, year, genre in sample_books:
-            self.book_manager.add_book(title, author, isbn, int(year), genre)
-        
-        # Add sample members
-        sample_members = [
-            ("Alice Johnson", "alice@email.com", "123 Main St"),
-            ("Bob Smith", "bob@email.com", "456 Oak Ave"),
-            ("Carol Davis", "carol@email.com", "789 Pine St"),
-            ("David Wilson", "david@axulo.com", "321 Tech Park"),
-            ("Emma Brown", "emma@email.com", "654 Elm St")
-        ]
-        
-        for name, email, address in sample_members:
-            self.member_manager.add_member(name, email, address)
-        
-        print("✅ Sample data added successfully by Axulo Inc System")
-    
-    def get_library_stats(self):
-        """Get comprehensive library statistics"""
+    def get_system_overview(self):
+        """Get comprehensive system overview"""
         book_stats = self.book_manager.get_system_stats()
         member_stats = self.member_manager.get_system_stats()
         transaction_stats = self.transaction_manager.get_system_stats()
         
         return {
-            'company_info': self.company.get_company_info(),
-            'book_statistics': book_stats,
-            'member_statistics': member_stats,
-            'transaction_statistics': transaction_stats,
-            'transaction_count': len(self.transaction_manager.transactions),
-            'system_uptime': f"Since {self._established_date.strftime('%Y-%m-%d')}"
+            'brand': self.brand.get_brand_info(),
+            'books': book_stats,
+            'members': member_stats,
+            'transactions': transaction_stats,
+            'timestamp': datetime.now().isoformat()
         }
     
-    def borrow_book(self, book_id, member_id):
-        """Borrow a book from the library"""
-        book = self.book_manager.find_book_by_id(book_id)
-        member = self.member_manager.find_member_by_id(member_id)
-        
-        if not book:
-            return False, "Book not found"
-        
-        if not member:
-            return False, "Member not found"
-        
-        if not book.is_available:
-            return False, "Book is already borrowed"
-        
-        # Borrow the book
-        if book.borrow_book(member_id) and member.borrow_book(book_id):
-            transaction = self.transaction_manager.create_transaction(
-                member_id, book_id, "borrow"
-            )
-            return True, f"Book borrowed successfully. Transaction ID: {transaction.transaction_id}"
-        
-        return False, "Failed to borrow book"
-    
-    def return_book(self, book_id, member_id):
-        """Return a book to the library"""
-        book = self.book_manager.find_book_by_id(book_id)
-        member = self.member_manager.find_member_by_id(member_id)
-        
-        if not book:
-            return False, "Book not found"
-        
-        if not member:
-            return False, "Member not found"
-        
-        if book.is_available:
-            return False, "Book is already available"
-        
-        # Return the book
-        if book.return_book() and member.return_book(book_id):
-            transaction = self.transaction_manager.create_transaction(
-                member_id, book_id, "return"
-            )
-            return True, f"Book returned successfully. Transaction ID: {transaction.transaction_id}"
-        
-        return False, "Failed to return book"
-    
-    def get_all_books(self):
-        """Get all books with detailed information"""
-        return [book.get_book_info() for book in self.book_manager.books]
-    
-    def get_all_members(self):
-        """Get all members with detailed information"""
-        return [member.get_member_info() for member in self.member_manager.members]
-    
-    def get_all_transactions(self):
-        """Get all transactions with detailed information"""
-        return [transaction.get_transaction_info() for transaction in self.transaction_manager.transactions]
-    
     def search_books(self, query):
-        """Search books by title or author"""
-        results = []
-        query = query.lower()
-        
-        for book in self.book_manager.books:
-            if (query in book.title.lower() or 
-                query in book.author.lower() or 
-                query in book.genre.lower()):
-                results.append(book.get_book_info())
-        
-        return results
+        """Search books by title, author, or genre"""
+        return self.book_manager.search_books(query)
     
-    def get_member_activity(self, member_id):
-        """Get member's borrowing history"""
-        member = self.member_manager.find_member_by_id(member_id)
-        if not member:
-            return []
-        
-        transactions = self.transaction_manager.find_transactions_by_member(member_id)
-        return [transaction.get_transaction_info() for transaction in transactions]
-
-
-# Global instance for easy access
-axulo_library = AxuloDigitalLibrary()
-
-if __name__ == "__main__":
-    # Test the library system
-    library = AxuloDigitalLibrary()
-    library.display_system_banner()
-    library.add_sample_data()
+    def search_members(self, query):
+        """Search members by name or email"""
+        return self.member_manager.find_members_by_name(query)
     
-    print("\n📊 Library Statistics:")
-    stats = library.get_library_stats()
-    for key, value in stats.items():
-        if isinstance(value, dict):
-            print(f"  {key}:")
-            for k, v in value.items():
-                print(f"    {k}: {v}")
+    def add_new_book(self, title, author, isbn, genre, publication_year):
+        """Add a new book to the library"""
+        book = self.book_manager.add_book(title, author, isbn, genre, publication_year)
+        if book:
+            self.database.save_book(book)
+        return book
+    
+    def register_new_member(self, name, email, address):
+        """Register a new library member"""
+        member = self.member_manager.add_member(name, email, address)
+        if member:
+            self.database.save_member(member)
+        return member
+    
+    def export_data(self, format='json'):
+        """Export library data"""
+        data = {
+            'system_info': self.brand.get_brand_info(),
+            'books': [book.get_book_info() for book in self.book_manager.books],
+            'members': [member.get_member_info() for member in self.member_manager.members],
+            'transactions': [txn.get_transaction_info() for txn in self.transaction_manager.transactions],
+            'export_date': datetime.now().isoformat()
+        }
+        
+        if format == 'json':
+            return json.dumps(data, indent=2)
         else:
-            print(f"  {key}: {value}")
+            return data
     
-    print(f"\n🏢 {library.company.name} - {library.company.slogan}")
+    def __str__(self):
+        overview = self.get_system_overview()
+        return f"""
+{AxuloBrand.get_header()}
+System Overview:
+- Books: {overview['books']['total_books']} total, {overview['books']['available_books']} available
+- Members: {overview['members']['total_members']} total, {overview['members']['active_members']} active
+- Transactions: {overview['transactions']['total_transactions']} total
+- Developed by: {self.brand.DEVELOPER}
+"""

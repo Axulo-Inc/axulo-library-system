@@ -1,185 +1,187 @@
 {% extends "base.html" %}
 
-{% block title %}Dashboard - Axulo Inc Library{% endblock %}
+{% block title %}Dashboard - {{ brand.SYSTEM_NAME }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="axulo-section-title">
-        <i class="fas fa-tachometer-alt me-2"></i>Library Dashboard
-    </h1>
-    <button class="btn axulo-btn-primary" onclick="refreshData()">
-        <i class="fas fa-sync-alt me-2"></i>Refresh Data
-    </button>
+<div class="row">
+    <!-- Header -->
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">
+                <i class="bi bi-speedometer2 me-2" style="color: var(--axulo-primary);"></i>
+                Library Dashboard
+            </h1>
+            <button class="btn btn-outline-primary" onclick="refreshStats()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+            </button>
+        </div>
+    </div>
 </div>
 
 <!-- Statistics Cards -->
-<div class="row mb-5">
-    <div class="col-md-3">
-        <div class="axulo-stat-card">
-            <div class="stat-icon books-icon">
-                <i class="fas fa-book"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ stats.book_statistics.total_books }}</h3>
-                <p>Total Books</p>
-                <small>{{ stats.book_statistics.available_books }} available</small>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="axulo-stat-card">
-            <div class="stat-icon members-icon">
-                <i class="fas fa-users"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ stats.member_statistics.total_members }}</h3>
-                <p>Total Members</p>
-                <small>{{ stats.member_statistics.active_members }} active</small>
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Total Books</h6>
+                        <h3 class="text-primary">{{ stats.books.total_books }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-book fs-1 text-primary"></i>
+                    </div>
+                </div>
+                <small class="text-muted">{{ stats.books.available_books }} available</small>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="axulo-stat-card">
-            <div class="stat-icon transactions-icon">
-                <i class="fas fa-exchange-alt"></i>
-            </div>
-            <div class="stat-content">
-                <h3>{{ stats.transaction_count }}</h3>
-                <p>Total Transactions</p>
-                <small>Library activities</small>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Total Members</h6>
+                        <h3 class="text-success">{{ stats.members.total_members }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-people fs-1 text-success"></i>
+                    </div>
+                </div>
+                <small class="text-muted">{{ stats.members.active_members }} active</small>
             </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="axulo-stat-card">
-            <div class="stat-icon system-icon">
-                <i class="fas fa-building"></i>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Transactions</h6>
+                        <h3 class="text-warning">{{ stats.transactions.total_transactions }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-arrow-left-right fs-1 text-warning"></i>
+                    </div>
+                </div>
+                <small class="text-muted">{{ stats.transactions.active_borrowings }} active</small>
             </div>
-            <div class="stat-content">
-                <h3>Axulo</h3>
-                <p>System Provider</p>
-                <small>Since {{ stats.system_uptime.split(' ')[1] }}</small>
+        </div>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <div class="card border-danger">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h6 class="card-title text-muted">Overdue</h6>
+                        <h3 class="text-danger">{{ stats.transactions.overdue_transactions }}</h3>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="bi bi-exclamation-triangle fs-1 text-danger"></i>
+                    </div>
+                </div>
+                <small class="text-muted">Books overdue</small>
             </div>
         </div>
     </div>
 </div>
 
+<!-- Quick Actions -->
 <div class="row">
-    <!-- Recent Books -->
     <div class="col-md-6">
-        <div class="axulo-card">
-            <div class="card-header axulo-card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-book me-2"></i>Recent Books
-                </h5>
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">Quick Actions</h5>
             </div>
             <div class="card-body">
-                {% if recent_books %}
-                <div class="list-group">
-                    {% for book in recent_books %}
-                    <div class="list-group-item">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">{{ book.title }}</h6>
-                            <small class="text-muted">{{ book.book_id }}</small>
-                        </div>
-                        <p class="mb-1">by {{ book.author }}</p>
-                        <small class="text-muted">
-                            {% if book.is_available %}
-                            <span class="text-success"><i class="fas fa-check-circle"></i> Available</span>
-                            {% else %}
-                            <span class="text-warning"><i class="fas fa-clock"></i> Borrowed</span>
-                            {% endif %}
-                        </small>
-                    </div>
-                    {% endfor %}
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('books') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle"></i> Add New Book
+                    </a>
+                    <a href="{{ url_for('members') }}" class="btn btn-outline-success">
+                        <i class="bi bi-person-plus"></i> Register Member
+                    </a>
+                    <button class="btn btn-outline-info" onclick="exportData()">
+                        <i class="bi bi-download"></i> Export Data
+                    </button>
                 </div>
-                {% else %}
-                <p class="text-muted">No books available</p>
-                {% endif %}
             </div>
         </div>
     </div>
-
-    <!-- Recent Members -->
+    
     <div class="col-md-6">
-        <div class="axulo-card">
-            <div class="card-header axulo-card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-users me-2"></i>Recent Members
-                </h5>
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="card-title mb-0">System Information</h5>
             </div>
             <div class="card-body">
-                {% if recent_members %}
-                <div class="list-group">
-                    {% for member in recent_members %}
-                    <div class="list-group-item">
-                        <div class="d-flex w-100 justify-content-between">
-                            <h6 class="mb-1">{{ member.name }}</h6>
-                            <small class="text-muted">{{ member.member_id }}</small>
-                        </div>
-                        <p class="mb-1">{{ member.email }}</p>
-                        <small class="text-muted">
-                            {% if member.is_active %}
-                            <span class="text-success"><i class="fas fa-user-check"></i> Active</span>
-                            {% else %}
-                            <span class="text-warning"><i class="fas fa-user-clock"></i> Inactive</span>
-                            {% endif %}
-                        </small>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-muted">No members registered</p>
-                {% endif %}
+                <ul class="list-unstyled">
+                    <li><strong>System:</strong> {{ brand.SYSTEM_NAME }}</li>
+                    <li><strong>Version:</strong> {{ brand.VERSION }}</li>
+                    <li><strong>Developer:</strong> {{ brand.DEVELOPER }}</li>
+                    <li><strong>Founder:</strong> {{ brand.FOUNDER }}</li>
+                    <li><strong>Last Updated:</strong> <span id="lastUpdate">{{ stats.timestamp }}</span></li>
+                </ul>
             </div>
         </div>
     </div>
 </div>
 
-<!-- System Information -->
+<!-- Recent Books -->
 <div class="row mt-4">
-    <div class="col-12">
-        <div class="axulo-card">
-            <div class="card-header axulo-card-header">
-                <h5 class="mb-0">
-                    <i class="fas fa-info-circle me-2"></i>System Information
-                </h5>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Recent Books</h5>
             </div>
             <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <table class="table table-borderless axulo-table">
-                            <tr>
-                                <td><strong>Company:</strong></td>
-                                <td>{{ stats.company_info.company_name }}</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Slogan:</strong></td>
-                                <td>{{ stats.company_info.slogan }}</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Website:</strong></td>
-                                <td>{{ stats.company_info.website }}</td>
-                            </tr>
-                        </table>
+                {% if stats.books.total_books > 0 %}
+                    <div class="list-group list-group-flush">
+                        {% for book in stats.books.recent_books|default([]) %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ book.title }}</h6>
+                                <small class="text-muted">by {{ book.author }}</small>
+                            </div>
+                            <span class="badge {% if book.is_available %}bg-success{% else %}bg-warning{% endif %}">
+                                {{ 'Available' if book.is_available else 'Borrowed' }}
+                            </span>
+                        </div>
+                        {% endfor %}
                     </div>
-                    <div class="col-md-6">
-                        <table class="table table-borderless axulo-table">
-                            <tr>
-                                <td><strong>System Uptime:</strong></td>
-                                <td>{{ stats.system_uptime }}</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Books System:</strong></td>
-                                <td>{{ stats.book_statistics.system_name }}</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Members System:</strong></td>
-                                <td>{{ stats.member_statistics.system_name }}</td>
-                            </tr>
-                        </table>
+                {% else %}
+                    <p class="text-muted text-center">No books in library</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Recent Members</h5>
+            </div>
+            <div class="card-body">
+                {% if stats.members.total_members > 0 %}
+                    <div class="list-group list-group-flush">
+                        {% for member in stats.members.recent_members|default([]) %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">{{ member.name }}</h6>
+                                <small class="text-muted">{{ member.email }}</small>
+                            </div>
+                            <span class="badge {% if member.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ 'Active' if member.is_active else 'Inactive' }}
+                            </span>
+                        </div>
+                        {% endfor %}
                     </div>
-                </div>
+                {% else %}
+                    <p class="text-muted text-center">No members registered</p>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -188,18 +190,57 @@
 
 {% block scripts %}
 <script>
-function refreshData() {
+function refreshStats() {
     fetch('/api/stats')
         .then(response => response.json())
         .then(data => {
-            location.reload();
-        })
-        .catch(error => {
-            console.error('Error refreshing data:', error);
+            // Update stats cards
+            document.querySelectorAll('.card-border-primary h3')[0].textContent = data.books.total_books;
+            document.querySelectorAll('.card-border-success h3')[0].textContent = data.members.total_members;
+            document.querySelectorAll('.card-border-warning h3')[0].textContent = data.transactions.total_transactions;
+            document.querySelectorAll('.card-border-danger h3')[0].textContent = data.transactions.overdue_transactions;
+            
+            // Update last updated time
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleString();
+            
+            // Show success message
+            showAlert('Statistics updated successfully!', 'success');
         });
 }
 
-// Auto-refresh every 30 seconds
-setInterval(refreshData, 30000);
+function exportData() {
+    fetch('/api/export')
+        .then(response => response.json())
+        .then(data => {
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'axulo_library_export.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showAlert('Data exported successfully!', 'success');
+        });
+}
+
+function showAlert(message, type) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    document.querySelector('main').insertBefore(alertDiv, document.querySelector('main').firstChild);
+}
+
+// Load additional data on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Format the timestamp
+    const timestampElement = document.getElementById('lastUpdate');
+    if (timestampElement) {
+        const timestamp = new Date(timestampElement.textContent);
+        timestampElement.textContent = timestamp.toLocaleString();
+    }
+});
 </script>
 {% endblock %}
